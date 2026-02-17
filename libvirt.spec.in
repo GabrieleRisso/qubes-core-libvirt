@@ -135,6 +135,14 @@
     %define with_lxc 0
 %endif
 
+# Backend VMM conditionalization for Qubes OS
+# When BACKEND_VMM=kvm, disable Xen/libxl and ensure QEMU/KVM is enabled
+%if "%{?backend_vmm}" == "kvm"
+    %define with_libxl 0
+    %define with_qemu 1
+    %define with_qemu_kvm 1
+%endif
+
 %define with_firewalld_zone 0%{!?_without_firewalld_zone:1}
 
 %if 0%{?rhel} && 0%{?rhel} < 9
