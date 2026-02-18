@@ -1,0 +1,30 @@
+--- a/qubes/utils.py
++++ b/qubes/utils.py
+@@ -410,6 +410,15 @@ def sbdf_to_path(sbdf: str) -> str:
+     """
+     Convert SBDF (Segment:Bus:Device.Function) to PCI path format.
+     
++    Arrow Lake (Intel Core Ultra 200 series) uses bus 0x80 for PCH devices.
++    These devices are directly connected to a second PCIe Root Complex,
++    so they have no parent bridge in the traditional sense.
++    Treat bus 0x80 devices similar to bus 0x00 devices.
++    
++    Reference: https://github.com/QubesOS/qubes-issues/issues/10393
++    """
++    # Arrow Lake bus 0x80 fix: treat as root bus
++    """
+     ...existing code...
+     """
+     # Parse the SBDF
+@@ -420,7 +429,13 @@ def sbdf_to_path(sbdf: str) -> str:
+     
+     # For devices directly on a root bus (no bridge parent),
+     # the path is just the device address
+-    if bus == 0:
++    # Arrow Lake uses bus 0x80 as a second root bus for PCH devices
++    ARROW_LAKE_ROOT_BUSES = [0x00, 0x80]
++    
++    if bus in ARROW_LAKE_ROOT_BUSES:
+         return sbdf
+     
+     # Find parent bridge...

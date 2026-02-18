@@ -1,0 +1,28 @@
+# Qubes Builder configuration for Qubes OS 4.3
+# This configuration is for building patched libvirt with Arrow Lake USB fix
+
+# Include configuration relevant for the current release
+include:
+- example-configs/qubes-os-r4.3.yml
+
+# Which repository to use to fetch sources
+use-qubes-repo:
+  version: 4.3
+  testing: true
+
+# Each package built will have local build number appended to package release
+# number. It makes it easier to update in testing environment
+increment-devel-versions: true
+
+# Reduce output
+debug: false
+
+# This can be set to true if you do not want sources to be automatically
+# fetched from git
+skip-git-fetch: false
+
+# Executor configuration - using Docker for isolation
+executor:
+  type: docker
+  options:
+    image: "qubes-builder-fedora:latest"
